@@ -1,40 +1,27 @@
 #!/usr/bin/env python3
-"""Roast Wi-Fi entry: write one brutal line about the router that only
-works in one corner of the flat to $MAKEFUN_OUTPUT_DIR/entry.txt."""
+"""Write one brutal Wi-Fi roast line to $MAKEFUN_OUTPUT_DIR/entry.txt."""
 
 import os
 
-LINE = (
-    "My Wi-Fi only works in one corner of the flat, so I pay rent for "
-    "four rooms and live in a square metre of signal \u2014 the most "
-    "expensive square metre I own."
-)
+LINE = "My Wi-Fi only works in one corner of the flat, so I pay rent for four rooms and live in a square metre of signal — the most expensive square metre I own."
 
 
 def main():
-    line = LINE
-    if not line or not line.strip():
+    if not LINE or not LINE.strip():
         raise SystemExit("entry line is empty")
-    if "\n" in line or "\r" in line:
+    if "\n" in LINE or "\r" in LINE:
         raise SystemExit("entry line must be a single line")
-    if len(line) > 180:
+    if len(LINE) > 180:
         raise SystemExit("entry line exceeds 180 characters")
-
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
-
-    with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(line + "\n")
-
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(LINE + "\n")
+    with open(out_path, "r", encoding="utf-8") as f:
+        if f.read() != LINE + "\n":
+            raise SystemExit("read-back verification failed")
     os.chmod(out_path, 0o644)
-
-    # Read-back verification: what landed on disk must be exactly the
-    # validated line plus one trailing newline, nothing more.
-    with open(out_path, "r", encoding="utf-8", newline="") as fh:
-        written = fh.read()
-    if written != line + "\n":
-        raise SystemExit("read-back mismatch: entry.txt does not match the validated line")
 
 
 if __name__ == "__main__":
